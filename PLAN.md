@@ -19,6 +19,7 @@ non-rocky, compared to a model using orbital period alone?
   metallicity is on one consistent scale. Print how many rows this removes.
 - Drop any row missing any feature used by EITHER model, so Model A and Model B are
   trained and tested on exactly the same planets.
+- Drop any rows that included limits instead of exact values
 - Print the final number of planets, the number of unique host stars, and the class
   balance. Save the cleaned dataset to a CSV, with the download date in the filename.
 
