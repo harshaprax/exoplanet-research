@@ -49,11 +49,14 @@ non-rocky, compared to a model using orbital period alone?
 - If any preprocessing is needed, fit it on the training fold only.
 
 6. METRICS (per fold, for each model)
-- F1 score for the rocky class (primary metric)
-- Balanced accuracy
-- ROC-AUC
-- Also compute a majority-class baseline (always predicts "non-rocky") for comparison.
-- Save all 25 paired fold scores to a CSV.
+- F1 score for the rocky class. This is the PRIMARY metric and the only one tested.
+- ROC-AUC (from predicted probabilities of the rocky class). SECONDARY metric:
+  report mean ± SD only, no significance test. It checks whether the F1 result
+  holds without depending on the 0.5 decision threshold.
+- Reference point: the F1 of "always predict rocky", calculated from the class
+  balance of the data (no model needed).
+- Save all 25 paired fold scores (F1 and ROC-AUC for Model A and Model B, plus the
+  F1 difference) to a CSV.
 
 7. STATISTICAL TEST
 - Compute the paired difference (Model B minus Model A) for each fold.
@@ -64,17 +67,25 @@ non-rocky, compared to a model using orbital period alone?
   mean difference with its standard deviation. Do NOT use a plain paired t-test or
   Wilcoxon test, since overlapping training sets make those too likely to find a
   "significant" difference.
+- Also report a 95% confidence interval for the mean F1 difference, using the same
+  corrected standard error:
+    mean(d) ± t_crit * sqrt( (1/(k*r) + n_test/n_train) * var(d, ddof=1) )
+  where t_crit is the 97.5th percentile of the t distribution with k*r - 1 df.
 
-8. FEATURE IMPORTANCE (Model B only)
+8. FEATURE IMPORTANCE (Model B only; optional, keep if possible)
 - Use sklearn.inspection.permutation_importance on each TEST fold, scoring by F1,
   with n_repeats=10. Average across all 25 folds and report mean ± SD.
 - Note in a comment that correlated features (stellar mass, radius, temperature)
   can share importance, so each one's score may look lower (Genuer et al., 2010).
 
 9. OUTPUTS
-- A summary table: mean ± SD of each metric for Model A, Model B, and the baseline.
-- Figure 1: box plots or paired dot plot of F1 for Model A vs Model B across folds.
-- Figure 2: bar chart of permutation importance for Model B features, with error bars.
+- F1 for Model A and Model B, each as mean ± SD across the 25 folds.
+- Mean difference in F1 (Model B minus Model A) ± SD, with its 95% confidence
+  interval. This answers "to what extent".
+- Corrected t-test result: t and p-value. This answers whether the difference is real.
+- ROC-AUC for Model A and Model B, each as mean ± SD (secondary, not tested).
+- The "always predict rocky" reference F1.
+- Optional: bar chart of permutation importance for Model B features, with error bars.
 - Print the test result in one plain-English sentence.
 
 10. OPTIONAL CHECKS (put in separate functions I can turn on later)
